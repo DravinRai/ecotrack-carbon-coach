@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="EcoTrack Dashboard — View your daily carbon footprint breakdown, AI coaching, and What-If simulator.">
+  <title>Dashboard — EcoTrack Carbon Coach</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- ===== Header ===== -->
+  <header class="site-header" role="banner">
+    <div class="header-inner">
+      <a href="/" class="logo" aria-label="EcoTrack home">
+        <span class="logo-icon" aria-hidden="true">🌿</span>
+        EcoTrack
+      </a>
+      <nav aria-label="Main navigation">
+        <ul class="nav-links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/dashboard" aria-current="page">Dashboard</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===== Main ===== -->
+  <main id="main-content" class="container">
+
+    <!-- Status region -->
+    <div id="status-region" aria-live="polite" role="status"></div>
+
+    <!-- Loading state -->
+    <div id="dashboard-loading" class="card" style="text-align:center;padding:60px;">
+      <div class="spinner spinner-dark" style="width:32px;height:32px;margin:0 auto 16px;"></div>
+      <p style="color:var(--neutral-500);font-weight:500;">Loading your dashboard…</p>
+    </div>
+
+    <!-- Empty state (no log today) -->
+    <div id="dashboard-empty" class="hidden">
+      <div class="empty-state card">
+        <div class="empty-icon" aria-hidden="true">📋</div>
+        <h2>No Log for Today</h2>
+        <p id="empty-message">Submit your daily log first, then come back here for your breakdown and tips.</p>
+        <a href="/" class="btn btn-primary">Log Today's Activity →</a>
+      </div>
+    </div>
+
+    <!-- Dashboard content (populated by JS) -->
+    <div id="dashboard-content" class="hidden">
+
+      <div class="page-hero">
+        <h1>Today's Footprint 🌍</h1>
+        <p class="subtitle" id="dashboard-date"></p>
+      </div>
+
+      <!-- ===== Total Card ===== -->
+      <div class="total-card" role="region" aria-label="Total daily emissions">
+        <div class="total-label">Total Daily Emissions</div>
+        <div class="total-value" id="total-value">—</div>
+        <div class="total-unit">kg CO₂e</div>
+      </div>
+
+      <!-- ===== Breakdown Grid ===== -->
+      <div class="breakdown-grid" role="list" aria-label="Emissions breakdown by category">
+        <div class="breakdown-item" role="listitem" id="breakdown-transport">
+          <div class="category-icon" aria-hidden="true">🚗</div>
+          <div class="category-label">Transport</div>
+          <div class="category-value" id="val-transport">—</div>
+          <div class="category-unit">kg CO₂e</div>
+        </div>
+        <div class="breakdown-item" role="listitem" id="breakdown-electricity">
+          <div class="category-icon" aria-hidden="true">⚡</div>
+          <div class="category-label">Electricity</div>
+          <div class="category-value" id="val-electricity">—</div>
+          <div class="category-unit">kg CO₂e</div>
+        </div>
+        <div class="breakdown-item" role="listitem" id="breakdown-diet">
+          <div class="category-icon" aria-hidden="true">🍽️</div>
+          <div class="category-label">Diet</div>
+          <div class="category-value" id="val-diet">—</div>
+          <div class="category-unit">kg CO₂e</div>
+        </div>
+      </div>
+
+      <!-- ===== Coach Message ===== -->
+      <div class="coach-card" id="coach-section" role="region" aria-label="Coach suggestion">
+        <div class="coach-label">Your Coach Says</div>
+        <p class="coach-text" id="coach-text">—</p>
+      </div>
+
+      <!-- ===== Feature 1: Reasoning Panel ===== -->
+      <details class="reasoning-panel" id="reasoning-panel">
+        <summary>🔍 Why this suggestion?</summary>
+        <div class="reasoning-body" id="reasoning-body">
+          <!-- Trace items rendered by JS -->
+        </div>
+      </details>
+
+      <!-- ===== Feature 2: What-If Simulator ===== -->
+      <div class="card simulator-card" id="simulator-section" role="region" aria-label="What-If lifestyle simulator">
+        <div class="card-header">
+          <div class="card-icon green" aria-hidden="true">🔬</div>
+          <div>
+            <h2>What-If Simulator</h2>
+            <p>Drag the sliders to see how lifestyle changes affect your footprint</p>
+          </div>
+        </div>
+
+        <!-- Slider: Swap car trips to bus -->
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="sim-car-to-bus">Swap car km → bus</label>
+            <span class="slider-value-display" id="sim-car-to-bus-val" aria-live="off">0 km</span>
+          </div>
+          <input type="range" id="sim-car-to-bus" min="0" max="30" value="0" step="1"
+                 aria-label="Kilometres to swap from car to bus"
+                 aria-describedby="sim-car-to-bus-val">
+        </div>
+
+        <!-- Slider: Swap two-wheeler to cycling -->
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="sim-bike-to-cycle">Swap two-wheeler km → cycling</label>
+            <span class="slider-value-display" id="sim-bike-to-cycle-val" aria-live="off">0 km</span>
+          </div>
+          <input type="range" id="sim-bike-to-cycle" min="0" max="20" value="0" step="1"
+                 aria-label="Kilometres to swap from two-wheeler to cycling"
+                 aria-describedby="sim-bike-to-cycle-val">
+        </div>
+
+        <!-- Slider: Reduce electricity -->
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="sim-elec-reduce">Reduce electricity by</label>
+            <span class="slider-value-display" id="sim-elec-reduce-val" aria-live="off">0%</span>
+          </div>
+          <input type="range" id="sim-elec-reduce" min="0" max="50" value="0" step="5"
+                 aria-label="Percentage to reduce electricity usage"
+                 aria-describedby="sim-elec-reduce-val">
+        </div>
+
+        <!-- Slider: Diet shift -->
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="sim-diet-shift">Shift diet toward</label>
+            <span class="slider-value-display" id="sim-diet-shift-val" aria-live="off">No change</span>
+          </div>
+          <input type="range" id="sim-diet-shift" min="0" max="3" value="0" step="1"
+                 aria-label="Diet shift level: 0 is no change, 1 is meat to pescatarian, 2 is to vegetarian, 3 is to vegan"
+                 aria-describedby="sim-diet-shift-val">
+        </div>
+
+        <!-- Simulated result — ARIA-LIVE REGION -->
+        <div class="sim-result" aria-live="polite" role="region" aria-label="Simulated emissions total">
+          <div class="sim-label">Simulated Total</div>
+          <div class="sim-total" id="sim-total-value">—</div>
+          <div class="sim-diff" id="sim-diff-value"></div>
+        </div>
+      </div>
+
+    </div><!-- /dashboard-content -->
+
+  </main>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

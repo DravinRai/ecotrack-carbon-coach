@@ -1,0 +1,32 @@
+{
+  "metadata": {
+    "unit": "kg_CO2e",
+    "notes": "Aggregated from public secondary/academic sources for illustrative comparison, not certified carbon accounting. See README Assumptions section for full citations.",
+    "sources": {
+      "transport_car_bus_train_cycling": "UK DESNZ/DEFRA GHG Conversion Factors, via Our World in Data 'Which form of transport has the smallest carbon footprint?' (Ritchie, 2023)",
+      "two_wheeler_derivation": "Derived from standard petrol combustion factor (2.31 kg CO2 per litre) divided by vehicle mileage (km/litre), not a borrowed national average",
+      "electricity_grid_factor": "Central Electricity Authority (CEA), Government of India, CO2 Baseline Database for the Indian Power Sector, Version 21.0 (FY 2024-25 weighted average)",
+      "diet": "Exploratory dietary footprint study, Poland (PMC/NCBI), daily totals by diet category"
+    }
+  },
+  "transport": {
+    "walking": 0.0,
+    "cycling": 0.016,
+    "two_wheeler": {
+      "default_mileage_km_per_litre": 45,
+      "note": "factor is derived at runtime as 2.31 / mileage_km_per_litre; default assumes a typical Indian commuter two-wheeler"
+    },
+    "bus": 0.093,
+    "train": 0.035,
+    "car": 0.170
+  },
+  "electricity": {
+    "grid_factor_kg_per_kwh": 0.71
+  },
+  "diet": {
+    "vegan": 1.38,
+    "vegetarian": 2.45,
+    "pescatarian": 2.72,
+    "meat": 3.62
+  }
+}

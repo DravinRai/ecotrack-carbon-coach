@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="EcoTrack Carbon Coach — Track your daily carbon footprint with personalised, friction-aware recommendations.">
+  <title>EcoTrack — Carbon Coach</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- ===== Header ===== -->
+  <header class="site-header" role="banner">
+    <div class="header-inner">
+      <a href="/" class="logo" aria-label="EcoTrack home">
+        <span class="logo-icon" aria-hidden="true">🌿</span>
+        EcoTrack
+      </a>
+      <nav aria-label="Main navigation">
+        <ul class="nav-links">
+          <li><a href="/" aria-current="page">Home</a></li>
+          <li><a href="/dashboard">Dashboard</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===== Main ===== -->
+  <main id="main-content" class="container">
+
+    <!-- Status messages injected here -->
+    <div id="status-region" aria-live="polite" role="status"></div>
+
+    <!-- ===== SECTION 1: ONBOARDING ===== -->
+    <section id="onboarding-section" class="animate-in" aria-labelledby="onboarding-heading">
+      <div class="page-hero">
+        <h1 id="onboarding-heading">Welcome to EcoTrack 🌍</h1>
+        <p class="subtitle">Answer 3 quick questions so we can give you <strong>personalised</strong>, realistic suggestions — not generic advice.</p>
+      </div>
+
+      <!-- Step indicator -->
+      <div class="step-indicator" role="group" aria-label="Onboarding progress">
+        <div class="step-dot active" id="step-dot-1" aria-label="Step 1 of 3, current"></div>
+        <div class="step-dot" id="step-dot-2" aria-label="Step 2 of 3"></div>
+        <div class="step-dot" id="step-dot-3" aria-label="Step 3 of 3"></div>
+      </div>
+
+      <form id="onboarding-form" novalidate>
+        <div class="card" id="onboarding-card">
+
+          <!-- Q1: Transit Access -->
+          <fieldset id="q1-group" class="form-group">
+            <legend style="font-weight:600;font-size:0.925rem;color:var(--neutral-800);margin-bottom:6px;">
+              Do you have realistic access to public transit or cycling infrastructure?
+            </legend>
+            <span class="hint" id="q1-hint">This determines whether we suggest transport alternatives.</span>
+            <div class="toggle-group" role="radiogroup" aria-describedby="q1-hint">
+              <button type="button" class="toggle-btn" id="transit-yes" role="radio" aria-checked="false"
+                      onclick="setTransit(true)" aria-label="Yes, I have transit access">✅ Yes</button>
+              <button type="button" class="toggle-btn" id="transit-no" role="radio" aria-checked="false"
+                      onclick="setTransit(false)" aria-label="No transit access">❌ No</button>
+            </div>
+          </fieldset>
+
+          <!-- Q2: Diet Openness -->
+          <fieldset id="q2-group" class="form-group hidden">
+            <legend style="font-weight:600;font-size:0.925rem;color:var(--neutral-800);margin-bottom:6px;">
+              How do you feel about changing your diet?
+            </legend>
+            <span class="hint" id="q2-hint">We won't nag you about areas you're not open to.</span>
+            <div class="radio-group" aria-describedby="q2-hint">
+              <label class="radio-option" id="diet-opt-1">
+                <input type="radio" name="diet_openness" value="already_veg"
+                       onchange="setDietOpenness(this.value)" aria-label="I'm already vegetarian or vegan">
+                <span>🥗 I'm already vegetarian/vegan</span>
+              </label>
+              <label class="radio-option" id="diet-opt-2">
+                <input type="radio" name="diet_openness" value="open_to_cutting"
+                       onchange="setDietOpenness(this.value)" aria-label="Open to reducing meat">
+                <span>🤔 Open to reducing meat</span>
+              </label>
+              <label class="radio-option" id="diet-opt-3">
+                <input type="radio" name="diet_openness" value="not_interested"
+                       onchange="setDietOpenness(this.value)" aria-label="Not interested in diet changes">
+                <span>🍖 Not interested in changing diet</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- Q3: WFH Days -->
+          <div id="q3-group" class="form-group hidden">
+            <label for="wfh-days">How many days per week do you work from home?</label>
+            <span class="hint" id="q3-hint">Helps us tailor electricity-saving tips.</span>
+            <select id="wfh-days" aria-describedby="q3-hint" onchange="setWfhDays(this.value)">
+              <option value="" disabled selected>Select days…</option>
+              <option value="0">0 — Always in office</option>
+              <option value="1">1 day</option>
+              <option value="2">2 days</option>
+              <option value="3">3 days</option>
+              <option value="4">4 days</option>
+              <option value="5">5 days (mostly remote)</option>
+              <option value="6">6 days</option>
+              <option value="7">7 — Fully remote</option>
+            </select>
+          </div>
+
+          <!-- Optional: Two-wheeler mileage (shown inside Q3 step) -->
+          <div id="mileage-group" class="form-group hidden">
+            <label for="mileage-input">Two-wheeler mileage (km/litre) — optional</label>
+            <span class="hint" id="mileage-hint">Leave blank to use the default (45 km/l).</span>
+            <input type="number" id="mileage-input" placeholder="e.g. 42" min="1" step="1"
+                   aria-describedby="mileage-hint">
+          </div>
+
+          <div id="onboarding-actions" style="display:flex;gap:12px;margin-top:8px;">
+            <button type="button" class="btn btn-secondary hidden" id="onboarding-back"
+                    onclick="onboardingBack()">← Back</button>
+            <button type="button" class="btn btn-primary btn-lg btn-block" id="onboarding-next"
+                    onclick="onboardingNext()" disabled>Next →</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== SECTION 2: DAILY LOG ===== -->
+    <section id="log-section" class="hidden animate-in" aria-labelledby="log-heading">
+      <div class="page-hero">
+        <h1 id="log-heading">Log Today's Activity 📝</h1>
+        <p class="subtitle">Tell us about your transport, electricity usage, and meals today.</p>
+      </div>
+
+      <form id="log-form" novalidate>
+        <!-- Transport -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon green" aria-hidden="true">🚗</div>
+            <div>
+              <h2>Transport</h2>
+              <p>Add each trip you took today</p>
+            </div>
+          </div>
+
+          <div class="transport-legs" id="transport-legs-container">
+            <!-- First leg (always present) -->
+            <div class="transport-leg" data-leg-index="0">
+              <div class="form-group">
+                <label for="mode-0">Mode</label>
+                <select id="mode-0" aria-label="Transport mode for trip 1">
+                  <option value="" disabled selected>Select…</option>
+                  <option value="walking">🚶 Walking</option>
+                  <option value="cycling">🚲 Cycling</option>
+                  <option value="two_wheeler">🛵 Two-wheeler</option>
+                  <option value="bus">🚌 Bus</option>
+                  <option value="train">🚆 Train</option>
+                  <option value="car">🚗 Car</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="dist-0">Distance (km)</label>
+                <input type="number" id="dist-0" placeholder="0" min="0" step="0.5"
+                       aria-label="Distance in km for trip 1">
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-ghost" id="add-leg-btn" onclick="addTransportLeg()"
+                  style="margin-top:12px;">
+            + Add another trip
+          </button>
+        </div>
+
+        <!-- Electricity -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon amber" aria-hidden="true">⚡</div>
+            <div>
+              <h2>Electricity</h2>
+              <p>Approximate usage today</p>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="electricity-kwh">Electricity used (kWh)</label>
+            <span class="hint" id="elec-hint">Average Indian household ≈ 3-5 kWh/day. Leave blank to skip.</span>
+            <input type="number" id="electricity-kwh" placeholder="e.g. 4.5" min="0" step="0.1"
+                   aria-describedby="elec-hint">
+          </div>
+        </div>
+
+        <!-- Diet -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon green" aria-hidden="true">🍽️</div>
+            <div>
+              <h2>Diet</h2>
+              <p>What best describes today's meals?</p>
+            </div>
+          </div>
+          <div class="form-group">
+            <div class="radio-group">
+              <label class="radio-option">
+                <input type="radio" name="diet" value="vegan" aria-label="Vegan diet">
+                <span>🌱 Vegan</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="diet" value="vegetarian" aria-label="Vegetarian diet">
+                <span>🥗 Vegetarian</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="diet" value="pescatarian" aria-label="Pescatarian diet">
+                <span>🐟 Pescatarian</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="diet" value="meat" aria-label="Meat-inclusive diet">
+                <span>🍖 Meat</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block" id="log-submit-btn">
+          Calculate My Footprint →
+        </button>
+      </form>
+    </section>
+
+  </main>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
